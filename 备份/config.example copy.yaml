@@ -1,0 +1,44 @@
+version: 1
+
+options:
+  time_granularity_minutes: 15
+  invalid_time_policy: error  # error|floor|round
+  stop_at_keywords: ["年平均负荷"]
+
+targets:
+  sheet: "负荷数据&测算"
+  date_col: "A"
+  header_row: 1
+  data_start_row: 2
+  time_row: 1
+  time_col_start: "B"
+  time_col_count: 96
+  columns_mode: "col_letter"
+
+# 当某个 block 选中了列，但该 block 未提供该列窗口时的处理策略
+missing_cycle_policy: keep_formula  # keep_formula|zero|mark_na
+mark_na_text: "无数据/数据缺失"
+
+# blocks 用来“选择哪些单元格要改”，并为这些单元格提供“按列的时间窗口”
+# - 同一 (date+col) 命中多个 block：按 blocks 顺序，后者覆盖前者
+# - selector 支持 date_ranges（推荐）与 row_ranges（快捷方式），可同时提供（AND）
+blocks:
+  - name: "CT_1月"
+    columns: ["CT"]
+    selector:
+      date_ranges:
+        - ["01-01", "01-31"]
+    windows:
+      CT:
+        - ["00:00", "06:00"]
+        - ["23:00", "24:00"]
+
+  - name: "CV_全年"
+    columns: ["CV"]
+    selector:
+      date_ranges:
+        - ["01-01", "12-31"]
+    windows:
+      CV:
+        - ["06:00", "12:00"]
+
