@@ -33,19 +33,66 @@
 - 依赖：`openpyxl`、`pyyaml`
 - UI 依赖：`streamlit`、`pandas`
 
-安装依赖（可选）：
+## Getting Started（启动项目）
 
-`python3 -m pip install openpyxl pyyaml streamlit pandas`
+下面给出“从零开始跑通”的最短步骤（离线运行，不会上传 Excel 到外网）。
+
+### 1) 环境准备（推荐 venv）
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -V
+```
+
+### 2) 安装依赖
+
+**仅 CLI（最小依赖）**
+
+```bash
+python3 -m pip install -U pip
+python3 -m pip install openpyxl pyyaml
+```
+
+**CLI + UI（Streamlit，可选）**
+
+```bash
+python3 -m pip install -U pip
+python3 -m pip install openpyxl pyyaml streamlit pandas
+```
+
+### 3) 用仓库自带样例文件跑通（CLI）
+
+本仓库包含样例 Excel（你也可以替换为自己的文件）：
+
+- `测试文件/安徽2025储能收益测算-按容-安徽省司尔特肥业股份有限公司_20009991018535_回填.xlsx`
+
+Dry-run（不写 Excel，只出报告）：
+
+```bash
+python3 avgfix.py --config 配置文件/config.example.yaml --in "测试文件/安徽2025储能收益测算-按容-安徽省司尔特肥业股份有限公司_20009991018535_回填.xlsx" --dry-run
+```
+
+Run（生成新 Excel + 报告；默认输出 `*_auto.xlsx`）：
+
+```bash
+python3 avgfix.py --config 配置文件/config.example.yaml --in "测试文件/安徽2025储能收益测算-按容-安徽省司尔特肥业股份有限公司_20009991018535_回填.xlsx"
+```
+
+产物（默认）：
+- `rewrite_summary.csv`
+- `rewrite_summary.json`
+- `*_auto.xlsx`（仅 Run 模式生成；dry-run 不生成）
 
 ---
 
 ## Quickstart (CLI)
 
-1) 参考 `config.example.yaml`（或用 UI 生成配置）
+1) 参考 `配置文件/config.example.yaml`（或用 UI 生成配置）
 
 2) Dry-run（不写 Excel，只输出报告）：
 
-`python3 avgfix.py --config config.example.yaml --in "你的文件.xlsx" --dry-run`
+`python3 avgfix.py --config 配置文件/config.example.yaml --in "你的文件.xlsx" --dry-run`
 
 默认生成：
 - `rewrite_summary.csv`
@@ -53,11 +100,11 @@
 
 3) 正式改写并输出新文件（默认 `*_auto.xlsx`）：
 
-`python3 avgfix.py --config config.example.yaml --in "你的文件.xlsx"`
+`python3 avgfix.py --config 配置文件/config.example.yaml --in "你的文件.xlsx"`
 
 4) 自定义输出路径：
 
-`python3 avgfix.py --config config.example.yaml --in "你的文件.xlsx" --out out.xlsx --report-csv reports/rewrite.csv --report-json reports/rewrite.json`
+`python3 avgfix.py --config 配置文件/config.example.yaml --in "你的文件.xlsx" --out out.xlsx --report-csv reports/rewrite.csv --report-json reports/rewrite.json`
 
 ---
 
@@ -79,7 +126,7 @@
 
 ## Blocks CSV Format (Recommended for Many Blocks)
 
-文件：`blocks.example.csv`
+文件：`配置文件/blocks.example.csv`
 
 每行 = 一个 `block + col`：
 
@@ -109,7 +156,7 @@
 - `mark_na_text`: `mark_na` 写入文本
 - `blocks`: 选择要改写的单元格 + 按列提供窗口
 
-示例：`config.example.yaml`
+示例：`配置文件/config.example.yaml`
 
 ---
 
@@ -147,3 +194,5 @@
   - Dry-run 模式不会生成 xlsx；Run 模式会生成并提供下载。
 - 导入 CSV 报 `row_range: 'nan'`：
   - 已在 UI 做了 NaN 清洗；请更新到最新代码并重启 UI。
+- `ModuleNotFoundError: No module named ...`：
+  - 说明缺依赖；优先按上面“仅 CLI / CLI+UI”方式安装依赖后再运行。
